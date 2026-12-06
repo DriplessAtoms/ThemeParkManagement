@@ -9,7 +9,9 @@ public class GridSystem
 
     private float scale; //space between each grid point
 
-    private Cell[,] gridData;//doesn't it makes more since for a 3D array? Shit... (ignore for now, not super important)
+    [SerializeField] private Cell[,] gridData;//doesn't it makes more since for a 3D array? Shit... (ignore for now, not super important)
+
+    private Cell[] gridMap;
 
     //We need something that defines these unsigned integers
 

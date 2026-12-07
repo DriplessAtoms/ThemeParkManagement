@@ -11,10 +11,9 @@ public class CellSelectionInput : MonoBehaviour
 
     private void Update()
     {
-        if(true)
+        if(true) //Redundant, but I'm lazy
         {
             Vector3 mousePos = Input.mousePosition;
-            Vector3 mouseDirection = cam.ScreenToWorldPoint(mousePos);
 
             Ray ray = cam.ScreenPointToRay(mousePos);
             RaycastHit hit;

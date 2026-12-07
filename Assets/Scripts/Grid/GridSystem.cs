@@ -1,8 +1,5 @@
 using System.Collections.Generic;
-using System.Drawing;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 public class GridSystem : MonoBehaviour
 {
@@ -150,6 +147,12 @@ public class GridSystem : MonoBehaviour
 
         //Set cell above the highest cell
         topCell.aboveCell = cell;
+
+        return true;
+    }
+    public bool DeleteCell(Vector3Int gridPos)
+    {
+
 
         return true;
     }

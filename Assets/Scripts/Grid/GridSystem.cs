@@ -1,63 +1,194 @@
 using System.Collections.Generic;
+using System.Drawing;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class GridSystem
+public class GridSystem : MonoBehaviour
 {
-    private int xSize;
-    private int ySize;
+    [SerializeField] private Vector2Int gridSize;
 
-    private float scale; //space between each grid point
+    [SerializeField] private float distanceScale;
+    [SerializeField] private CellPrefabDatabase cellPrefabDatabase;
 
-    [SerializeField] private Cell[,] gridData;//doesn't it makes more since for a 3D array? Shit... (ignore for now, not super important)
+    [SerializeField] private Cell[] gridData;//doesn't it makes more since for a 3D array? Shit... (ignore for now, not super important)
 
-    private Cell[] gridMap;
-
-    //We need something that defines these unsigned integers
-
-    public GridSystem(int xSize, int ySize, float scale)
+    public bool BuildGrid(Vector2Int size, CellType foundationType) //Should foundation cells be seperate?
     {
-        gridData = new Cell[xSize, ySize];
-        this.xSize = xSize;
-        this.ySize = ySize;
-
-        this.scale = scale;
-    }
-    public Cell GetCell(Vector2Int gridPos)
-    {
-        if(gridPos.x > xSize || gridPos.y > ySize)
-        {
-            return null;
-        }
-
-        return gridData[gridPos.x, gridPos.y];
-    }
-    public Vector2Int GetSize()
-    {
-        return new Vector2Int(xSize, ySize);
-    }
-    //Returns true if cell is successfully inserted
-    public bool InsertCell(Vector2Int gridPos, Cell cell)
-    {
-        if (gridPos.x > xSize || gridPos.y > ySize)
+        //Case for if CellPrefabDatabase doesn't have an adjacent prefab for CellType
+        if((int)foundationType > cellPrefabDatabase.cellPrefabs.Length)
         {
             return false;
         }
 
-        gridData[gridPos.x, gridPos.y] = cell;
+        //Setup for GridSystem script
+        gridData = new Cell[size.x * size.y];
+
+        gridSize = size;
+
+        //Build Cells and set data in gridData
+        for (int row = 0; row < size.x; row++)
+        {
+            for(int column = 0; column < size.y; column++)
+            {
+                //Create Cell data
+                Cell foundationCell = new Cell(foundationType, new Vector2Int(row, column), 0);
+
+                //Instantiate prefab
+                GameObject cellPrefab = cellPrefabDatabase.cellPrefabs[(int)foundationType];
+                Vector3 cellPosition = new Vector3(row * distanceScale, 0, column * distanceScale);
+                foundationCell.cellObject = Instantiate(cellPrefab, cellPosition, cellPrefab.transform.rotation, this.transform);
+
+                gridData[(row * gridSize.y) + column] = foundationCell;
+            }
+        }
+
+        return true;
+    }
+    public void DestroyGridInEditor()
+    {
+        if(gridData == null)
+        {
+            return;
+        }
+        if(gridData.Length == 0)
+        {
+            gridSize = new Vector2Int(0,0);
+            return;
+        }
+
+        for(int i = 0; i < gridData.Length; i++)
+        {
+            //Cell cell = gridData[i];
+            Cell cell = gridData[i];
+
+            //Destroy everything above cell
+            for(Cell cur = gridData[i]; cur != null; cur = cur.aboveCell)
+            {
+                DestroyImmediate(cur.cellObject);
+            }
+
+            //Only in editor
+            DestroyImmediate(cell.cellObject);
+
+            gridData[i] = null;
+        }
+
+        gridData = null;
+    }
+    public void DestroyGrid()
+    {
+        if (gridData == null)
+        {
+            return;
+        }
+        if (gridData.Length == 0)
+        {
+            gridSize = new Vector2Int(0, 0);
+            return;
+        }
+
+        for (int i = 0; i < gridData.Length; i++)
+        {
+            //Cell cell = gridData[i];
+            Cell cell = gridData[i];
+
+            //Destroy everything above cell
+            for (Cell cur = gridData[i]; cur != null; cur = cur.aboveCell)
+            {
+                Destroy(cur.cellObject);
+            }
+
+            //Only in editor
+            Destroy(cell.cellObject);
+
+            gridData[i] = null;
+        }
+
+        gridData = null;
+    }
+    public Cell GetFoundationCell(Vector2Int gridPos)
+    {
+        if(gridPos.x > gridSize.x || gridPos.y > gridSize.y)
+        {
+            return null;
+        }
+
+        return gridData[CoordinateToIndex(gridPos)]; 
+    }
+    public Vector2Int GetSize()
+    {
+        return gridSize;
+    }
+
+    //Places cell ontop of the highest cell at the given position
+    public bool PlaceCell(Vector2Int gridPos, CellType cellType)
+    {
+        //Get the highest cell
+        Cell topCell = GetFoundationCell(gridPos);
+
+        if(topCell == null)
+        {
+            Debug.Log(gridPos);
+            return false;
+        }
+
+        while(topCell.aboveCell != null)
+        {
+            topCell = topCell.aboveCell;
+        }
+
+
+
+        //Build Cell
+        Cell cell = new Cell(cellType, gridPos, topCell.gridHeight + 1);
+
+        Vector3 cellPos = new Vector3(gridPos.x * distanceScale, cell.gridHeight * distanceScale, gridPos.y * distanceScale);
+        GameObject cellPrefab = cellPrefabDatabase.cellPrefabs[(int)cellType];
+
+        cell.cellObject = Instantiate(cellPrefab, cellPos, cellPrefab.transform.rotation, this.transform);
+
+        //Set cell above the highest cell
+        topCell.aboveCell = cell;
+
+        return true;
+    }
+
+    public float GetDistanceScale()
+    {
+        return distanceScale;
+    }
+
+    //Probably not of use anymore...
+
+    //Returns true if cell is successfully inserted
+    public bool InsertCell(Vector2Int gridPos, Cell cell)
+    {
+        if (gridPos.x > gridSize.x || gridPos.y > gridSize.y)
+        {
+            return false;
+        }
+
+        gridData[CoordinateToIndex(gridPos)] = cell;
 
         return true;
     }
     //Returns true if cell is successfully removed
     public bool RemoveCell(Vector2Int gridPos)
     {
-        if (gridPos.x > xSize || gridPos.y > ySize)
+        if (gridPos.x > gridSize.x || gridPos.y > gridSize.y)
         {
             return false;
         }
 
-        gridData[gridPos.x, gridPos.y] = null;
+        gridData[CoordinateToIndex(gridPos)] = null;
 
         return true;
+    }
+
+    private int CoordinateToIndex(Vector2Int gridPos)
+    {
+        //"(Row * Column Size) + Column"  <- formula for 2D index traveling on 1D array
+        return (gridPos.x * gridSize.y) + gridPos.y;
     }
 }

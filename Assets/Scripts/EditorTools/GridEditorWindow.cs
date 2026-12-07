@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 using UnityEditor;
+using UnityEditor.Search;
 
 public class GridEditorWindow : EditorWindow
 {
@@ -15,33 +16,69 @@ public class GridEditorWindow : EditorWindow
     {
         VisualElement root = rootVisualElement;
 
-        Label label = new Label("Fuck You Ryan");
+        Label label = new Label("Customize Grid");
         root.Add(label);
 
-        Button button = new Button();
-        button.name = "button";
-        button.text = "Button to kill Ryan";
-        button.clicked += Poop;
-        root.Add(button);
-
-
-
-        Toggle toggle = new Toggle();
+        /*Toggle toggle = new Toggle();
         toggle.name = "toggle";
-        toggle.label = "Torture Ryan Toggle:";
-        root.Add(toggle);
+         root.Add(toggle);*/
+
+
+        ObjectField gridSystemField = new ObjectField();
+        gridSystemField.name = "gridSystemField";
+        gridSystemField.label = "Place grid you want to edit here:";
+        gridSystemField.objectType = typeof(GridSystem);
+        root.Add(gridSystemField);
+
+        Vector2IntField gridSize = new Vector2IntField();
+        gridSize.name = "gridSize";
+        gridSize.label = "Grid Size";
+        root.Add(gridSize);
+        
+
+
+        EnumField cellType = new EnumField("Cell Type", CellType.Grass);
+        cellType.name = "cellType";
+        cellType.label = "Default Cell";
+        root.Add(cellType);
+
+        Button buildGridButton = new Button();
+        buildGridButton.name = "buildGrid";
+        buildGridButton.text = "Build Grid";
+        buildGridButton.clicked += () => BuildGrid(gridSystemField.value as GridSystem, gridSize.value, (CellType)cellType.value); //I don't understand lambdas much :(
+        root.Add(buildGridButton);
 
 
 
-        Button updateGridButton = new Button();
-        updateGridButton.name = "updateGrid";
-        updateGridButton.text = "Update Grid";
-        root.Add(updateGridButton);
+        //Individual tile placement
 
-       
+        Label placeCellLabel = new Label("Place Individual Cell");
+        root.Add(placeCellLabel);
+
+        Vector2IntField cellPlacementPos = new Vector2IntField();
+        cellPlacementPos.name = "cellPlacementPos";
+        cellPlacementPos.label = "Cell Placement Position";
+        root.Add(cellPlacementPos);
+
+        EnumField cellPlacementType = new EnumField(CellType.Grass);
+        cellPlacementType.name = "cellPlacementType";
+        cellPlacementType.label = "Cell Type";
+        root.Add(cellPlacementType);
+
+        Button placeCellButton = new Button();
+        placeCellButton.name = "placeCellButton";
+        placeCellButton.text = "Place Individual Cell";
+        placeCellButton.clicked += () => PlaceCell(gridSystemField.value as GridSystem, cellPlacementPos.value, (CellType)cellPlacementType.value);
+        root.Add(placeCellButton);
+
     }
-    void Poop()
+    void BuildGrid(GridSystem gridSystem, Vector2Int gridSize, CellType cellType)
     {
-        Debug.Log("Fuck you Ryan");
+        gridSystem.DestroyGridInEditor();
+        gridSystem.BuildGrid(gridSize, cellType);
+    }
+    void PlaceCell(GridSystem gridSystem, Vector2Int gridPos, CellType cellType)
+    {
+        gridSystem.PlaceCell(gridPos, cellType);
     }
 }

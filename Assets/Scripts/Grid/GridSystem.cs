@@ -8,7 +8,7 @@ public class GridSystem : MonoBehaviour
     [SerializeField] private float distanceScale;
     [SerializeField] private CellPrefabDatabase cellPrefabDatabase;
 
-    [SerializeField] private Cell[] gridData;//doesn't it makes more since for a 3D array? Shit... (ignore for now, not super important)
+    [SerializeReference] private Cell[] gridData;//doesn't it makes more since for a 3D array? Shit... (ignore for now, not super important)
 
     public bool BuildGrid(Vector2Int size, CellType foundationType) //Should foundation cells be seperate?
     {
@@ -29,7 +29,7 @@ public class GridSystem : MonoBehaviour
             for(int column = 0; column < size.y; column++)
             {
                 //Create Cell data
-                Cell foundationCell = new Cell(foundationType, new Vector2Int(row, column), 0);
+                Cell foundationCell = new Cell(foundationType, new Vector2Int(row, column), 0, true, false);
 
                 //Instantiate prefab
                 GameObject cellPrefab = cellPrefabDatabase.cellPrefabs[(int)foundationType];
@@ -138,7 +138,7 @@ public class GridSystem : MonoBehaviour
 
 
         //Build Cell
-        Cell cell = new Cell(cellType, gridPos, topCell.gridHeight + 1);
+        Cell cell = new Cell(cellType, gridPos, topCell.gridHeight + 1, true, false);
 
         Vector3 cellPos = new Vector3(gridPos.x * distanceScale, cell.gridHeight * distanceScale, gridPos.y * distanceScale);
         GameObject cellPrefab = cellPrefabDatabase.cellPrefabs[(int)cellType];
@@ -147,12 +147,84 @@ public class GridSystem : MonoBehaviour
 
         //Set cell above the highest cell
         topCell.aboveCell = cell;
+        //Set previous top cell to below new cell
+        cell.belowCell = topCell;
+
+        //Cell Linkage Visual:
+        //topCell <- cell = cell.belowCell
+        //topCell -> cell = topCell.aboveCell
 
         return true;
     }
-    public bool DeleteCell(Vector3Int gridPos)
+    public bool DeleteCell(Vector2Int gridPos, int gridHeight)
     {
+        Cell cell = GetFoundationCell(gridPos);
 
+        
+
+        if (cell.gridHeight < gridHeight) //cell is above foundation
+        {
+            while (cell.aboveCell != null)
+            {
+                cell = cell.aboveCell;
+
+                Debug.Log(cell.gridHeight);
+                if (cell.gridHeight == gridHeight)
+                {
+                    //Attempt to delete cell
+                    bool cellDeleted = DeleteCell(cell);
+
+                    return cellDeleted;
+                }
+            }
+        }
+        else if(cell.gridHeight > gridHeight) //cell is below foundation
+        {
+            while (cell.belowCell != null)
+            {
+                cell = cell.belowCell;
+
+                if (cell.gridHeight == gridHeight)
+                {
+                    //Attempt to delete cell
+                    bool cellDeleted = DeleteCell(cell);
+
+                    return cellDeleted;
+                }
+            }
+        }
+
+        return false;
+    }
+
+
+    private bool DeleteCell(Cell cell)
+    {
+        //cannot delete foundation
+        if(cell.isFoundation)
+        {
+            return false;
+        }
+        //cannot delete non-destroyable cells
+        if(!cell.destroyable)
+        {
+            return false;
+        }
+
+        //Link aboveCell to previous cell
+        //belowCell<->cell<->aboveCell
+        //   belowCell<->aboveCell
+
+        Cell belowCell = cell.belowCell;
+        Cell aboveCell = cell.aboveCell;
+
+        if(belowCell != null)
+            belowCell.aboveCell = aboveCell;
+        if (aboveCell != null)
+            aboveCell.belowCell = belowCell;
+
+        //Safe to delete Cell
+        Destroy(cell.cellObject);
 
         return true;
     }

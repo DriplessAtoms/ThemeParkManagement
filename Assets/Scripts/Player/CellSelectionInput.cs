@@ -38,8 +38,9 @@ public class CellSelectionInput : MonoBehaviour
                     //Convert world coordinates to grid coordinates
                     Vector3 worldToGrid = hit.transform.position / currentGrid.GetDistanceScale();
                     Vector2Int cellPos = new Vector2Int((int)worldToGrid.x, (int)worldToGrid.z);
+                    int cellHeight = (int)worldToGrid.y;
 
-                    currentGrid.PlaceCell(cellPos, cellType);
+                    currentGrid.PlaceCell(cellPos, cellHeight, cellType);
                 }
                 else if(Input.GetMouseButtonDown(0) && deleteToggle.isOn)
                 {

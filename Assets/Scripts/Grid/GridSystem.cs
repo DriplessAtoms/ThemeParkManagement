@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class GridSystem : MonoBehaviour
@@ -13,7 +14,7 @@ public class GridSystem : MonoBehaviour
     public bool BuildGrid(Vector2Int size, CellType foundationType) //Should foundation cells be seperate?
     {
         //Case for if CellPrefabDatabase doesn't have an adjacent prefab for CellType
-        if((int)foundationType > cellPrefabDatabase.cellPrefabs.Length)
+        if ((int)foundationType > cellPrefabDatabase.cellPrefabs.Length)
         {
             return false;
         }
@@ -26,7 +27,7 @@ public class GridSystem : MonoBehaviour
         //Build Cells and set data in gridData
         for (int row = 0; row < size.x; row++)
         {
-            for(int column = 0; column < size.y; column++)
+            for (int column = 0; column < size.y; column++)
             {
                 //Create Cell data
                 Cell foundationCell = new Cell(foundationType, new Vector2Int(row, column), 0, true, false);
@@ -44,23 +45,23 @@ public class GridSystem : MonoBehaviour
     }
     public void DestroyGridInEditor()
     {
-        if(gridData == null)
+        if (gridData == null)
         {
             return;
         }
-        if(gridData.Length == 0)
+        if (gridData.Length == 0)
         {
-            gridSize = new Vector2Int(0,0);
+            gridSize = new Vector2Int(0, 0);
             return;
         }
 
-        for(int i = 0; i < gridData.Length; i++)
+        for (int i = 0; i < gridData.Length; i++)
         {
             //Cell cell = gridData[i];
             Cell cell = gridData[i];
 
             //Destroy everything above cell
-            for(Cell cur = gridData[i]; cur != null; cur = cur.aboveCell)
+            for (Cell cur = gridData[i]; cur != null; cur = cur.aboveCell)
             {
                 DestroyImmediate(cur.cellObject);
             }
@@ -106,12 +107,12 @@ public class GridSystem : MonoBehaviour
     }
     public Cell GetFoundationCell(Vector2Int gridPos)
     {
-        if(gridPos.x > gridSize.x || gridPos.y > gridSize.y)
+        if (gridPos.x > gridSize.x || gridPos.y > gridSize.y)
         {
             return null;
         }
 
-        return gridData[CoordinateToIndex(gridPos)]; 
+        return gridData[CoordinateToIndex(gridPos)];
     }
     public Vector2Int GetSize()
     {
@@ -124,13 +125,13 @@ public class GridSystem : MonoBehaviour
         //Get the highest cell
         Cell topCell = GetFoundationCell(gridPos);
 
-        if(topCell == null)
+        if (topCell == null)
         {
             Debug.Log(gridPos);
             return false;
         }
 
-        while(topCell.aboveCell != null)
+        while (topCell.aboveCell != null)
         {
             topCell = topCell.aboveCell;
         }
@@ -156,11 +157,72 @@ public class GridSystem : MonoBehaviour
 
         return true;
     }
+    //Place a cell above selected cell
+    public bool PlaceCell(Vector2Int gridPos, int gridHeight, CellType cellType)
+    {
+        Cell selectedCell = GetCell(gridPos, gridHeight);
+
+        if (selectedCell == null)
+        {
+            return false;
+        }
+
+        if (true) //cell to be placed above selectedCell
+        {
+            while (selectedCell.aboveCell != null)
+            {
+                //check if above cell is a unit above selected cell, keep moving up until its free
+                if (selectedCell.gridHeight + 1 == selectedCell.aboveCell.gridHeight)
+                {
+                    selectedCell = selectedCell.aboveCell;
+                }
+                else
+                    break;
+            }
+
+            //Build Cell
+            Cell cell = new Cell(cellType, gridPos, selectedCell.gridHeight + 1, true, false);
+
+            Vector3 cellPos = new Vector3(gridPos.x * distanceScale, cell.gridHeight * distanceScale, gridPos.y * distanceScale);
+            GameObject cellPrefab = cellPrefabDatabase.cellPrefabs[(int)cellType];
+
+            cell.cellObject = Instantiate(cellPrefab, cellPos, cellPrefab.transform.rotation, this.transform);
+
+            //Link Cell
+            return InsertCellAbove(selectedCell, cell);
+        }
+        /*else if (selectedCell.gridHeight - gridHeight < 0)
+        {
+            while (selectedCell.belowCell != null)
+            {
+                //check if above cell is a unit above selected cell, keep moving up until its free
+                if (selectedCell.gridHeight - 1 == selectedCell.belowCell.gridHeight)
+                {
+                    selectedCell = selectedCell.belowCell;
+                }
+                else
+                    break;
+            }
+
+            //Build Cell
+            Cell cell = new Cell(cellType, gridPos, selectedCell.gridHeight + 1, true, false);
+
+            Vector3 cellPos = new Vector3(gridPos.x * distanceScale, cell.gridHeight * distanceScale, gridPos.y * distanceScale);
+            GameObject cellPrefab = cellPrefabDatabase.cellPrefabs[(int)cellType];
+
+            cell.cellObject = Instantiate(cellPrefab, cellPos, cellPrefab.transform.rotation, this.transform);
+
+            //Link Cell
+            return InsertCellBelow(selectedCell, cell);
+        }*/
+
+        
+
+        return false;
+    }
     public bool DeleteCell(Vector2Int gridPos, int gridHeight)
     {
         Cell cell = GetFoundationCell(gridPos);
-
-        
 
         if (cell.gridHeight < gridHeight) //cell is above foundation
         {
@@ -178,7 +240,7 @@ public class GridSystem : MonoBehaviour
                 }
             }
         }
-        else if(cell.gridHeight > gridHeight) //cell is below foundation
+        else if (cell.gridHeight > gridHeight) //cell is below foundation
         {
             while (cell.belowCell != null)
             {
@@ -201,12 +263,12 @@ public class GridSystem : MonoBehaviour
     private bool DeleteCell(Cell cell)
     {
         //cannot delete foundation
-        if(cell.isFoundation)
+        if (cell.isFoundation)
         {
             return false;
         }
         //cannot delete non-destroyable cells
-        if(!cell.destroyable)
+        if (!cell.destroyable)
         {
             return false;
         }
@@ -218,7 +280,7 @@ public class GridSystem : MonoBehaviour
         Cell belowCell = cell.belowCell;
         Cell aboveCell = cell.aboveCell;
 
-        if(belowCell != null)
+        if (belowCell != null)
             belowCell.aboveCell = aboveCell;
         if (aboveCell != null)
             aboveCell.belowCell = belowCell;
@@ -227,6 +289,87 @@ public class GridSystem : MonoBehaviour
         Destroy(cell.cellObject);
 
         return true;
+    }
+    private bool InsertCellAbove(Cell baseCell, Cell aboveCell)
+    {
+        if(baseCell == null || aboveCell == null)
+        {
+            return false;
+        }
+
+        Cell prevAboveCell = baseCell.aboveCell;
+
+        baseCell.aboveCell = aboveCell;
+
+        if(prevAboveCell != null)
+            prevAboveCell.belowCell = aboveCell;
+
+        aboveCell.belowCell = baseCell;
+        aboveCell.aboveCell = prevAboveCell;
+
+        return true;
+    }
+    private bool InsertCellBelow(Cell baseCell, Cell belowCell)
+    {
+        if (baseCell == null || belowCell == null)
+        {
+            return false;
+        }
+
+        Cell prevBelowCell = baseCell.belowCell;
+
+        baseCell.belowCell = belowCell;
+
+        if(prevBelowCell != null)
+            prevBelowCell.aboveCell = belowCell;
+
+        belowCell.aboveCell = baseCell;
+        belowCell.belowCell = prevBelowCell;
+
+        return true;
+    }
+
+    public Cell GetCell(Vector2Int gridPos, int gridHeight)
+    {
+        Cell cell = GetFoundationCell(gridPos);
+
+        if(cell == null)
+        {
+            return null;
+        }
+
+        if(cell.gridHeight == gridHeight)
+        {
+            return cell;
+        }
+
+        if (cell.gridHeight < gridHeight) //cell is above foundation
+        {
+            while (cell.aboveCell != null)
+            {
+                cell = cell.aboveCell;
+
+                Debug.Log(cell.gridHeight);
+                if (cell.gridHeight == gridHeight)
+                {
+                    return cell;
+                }
+            }
+        }
+        else if (cell.gridHeight > gridHeight) //cell is below foundation
+        {
+            while (cell.belowCell != null)
+            {
+                cell = cell.belowCell;
+
+                if (cell.gridHeight == gridHeight)
+                {
+                    return cell;
+                }
+            }
+        }
+
+        return null;
     }
 
     public float GetDistanceScale()
@@ -260,6 +403,8 @@ public class GridSystem : MonoBehaviour
 
         return true;
     }
+
+    //not of use ends here
 
     private int CoordinateToIndex(Vector2Int gridPos)
     {

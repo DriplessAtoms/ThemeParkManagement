@@ -51,10 +51,10 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: abe8b2bf6e19b87499d3a821c5fe7809, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5b97db154febd124fab0915d31a569b7, type: 2}
+      objectReference: {fileID: 2100000, guid: 80d2c5710cf16524f923dd02af5035a2, type: 2}
     - target: {fileID: 919132149155446097, guid: abe8b2bf6e19b87499d3a821c5fe7809, type: 3}
       propertyPath: m_Name
-      value: forward_gravel_path
+      value: gravel_path
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: abe8b2bf6e19b87499d3a821c5fe7809, type: 3}
       propertyPath: m_IsActive
@@ -70,9 +70,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: abe8b2bf6e19b87499d3a821c5fe7809, type: 3}
       insertIndex: -1
       addedObject: {fileID: 484431723864918044}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: abe8b2bf6e19b87499d3a821c5fe7809, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6249609089269852002}
   m_SourcePrefab: {fileID: 100100000, guid: abe8b2bf6e19b87499d3a821c5fe7809, type: 3}
 --- !u!1 &3501455024836503528 stripped
 GameObject:
@@ -108,17 +105,3 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.006096, y: 0.0060960012, z: 0}
   m_Center: {x: 0, y: 0.0000000011641534, z: -0.006092953}
---- !u!114 &6249609089269852002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3501455024836503528}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26e5c9e1559389d4587e49cafc0fc010, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  cellPosition: {x: 0, y: 0}
-  cellHeight: 0

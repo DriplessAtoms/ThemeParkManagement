@@ -111,6 +111,10 @@ public class GridSystem : MonoBehaviour
         {
             return null;
         }
+        if (gridPos.x < 0 || gridPos.y < 0)
+        {
+            return null;
+        }
 
         return gridData[CoordinateToIndex(gridPos)];
     }
@@ -127,7 +131,6 @@ public class GridSystem : MonoBehaviour
 
         if (topCell == null)
         {
-            Debug.Log(gridPos);
             return false;
         }
 
@@ -180,7 +183,7 @@ public class GridSystem : MonoBehaviour
                     break;
             }
 
-            //Build Cell
+            //Build Cell (In the future, lets build the Cell outside of the gridSystem)
             Cell cell = new Cell(cellType, gridPos, selectedCell.gridHeight + 1, true, false);
 
             Vector3 cellPos = new Vector3(gridPos.x * distanceScale, cell.gridHeight * distanceScale, gridPos.y * distanceScale);
@@ -338,11 +341,13 @@ public class GridSystem : MonoBehaviour
             return null;
         }
 
-        if(cell.gridHeight == gridHeight)
+
+
+
+        if (cell.gridHeight == gridHeight)
         {
             return cell;
         }
-
         if (cell.gridHeight < gridHeight) //cell is above foundation
         {
             while (cell.aboveCell != null)
@@ -377,38 +382,17 @@ public class GridSystem : MonoBehaviour
         return distanceScale;
     }
 
-    //Probably not of use anymore...
-
-    //Returns true if cell is successfully inserted
-    public bool InsertCell(Vector2Int gridPos, Cell cell)
-    {
-        if (gridPos.x > gridSize.x || gridPos.y > gridSize.y)
-        {
-            return false;
-        }
-
-        gridData[CoordinateToIndex(gridPos)] = cell;
-
-        return true;
-    }
-    //Returns true if cell is successfully removed
-    public bool RemoveCell(Vector2Int gridPos)
-    {
-        if (gridPos.x > gridSize.x || gridPos.y > gridSize.y)
-        {
-            return false;
-        }
-
-        gridData[CoordinateToIndex(gridPos)] = null;
-
-        return true;
-    }
-
-    //not of use ends here
-
     private int CoordinateToIndex(Vector2Int gridPos)
     {
         //"(Row * Column Size) + Column"  <- formula for 2D index traveling on 1D array
         return (gridPos.x * gridSize.y) + gridPos.y;
+    }
+    public Vector3 GridPosToWorldPos(Vector2Int gridPos, int gridHeight)
+    {
+        //not taking account of grid position as a whole, fix later
+        //assumption is that grid starts at (0,0,0) in world space
+        Vector3 worldPos = new Vector3(gridPos.x * distanceScale, gridHeight * distanceScale, gridPos.y * distanceScale);
+
+        return worldPos;
     }
 }

@@ -15,3 +15,4 @@ MonoBehaviour:
   cellPrefabs:
   - {fileID: 6788180767931512976, guid: aa3a9e7c929ca6447aa97037cecb8dd4, type: 3}
   - {fileID: 3501455024836503528, guid: 0d225480ab19ec64984be0278dd1d689, type: 3}
+  - {fileID: 577607062252630609, guid: 456cdd5bba459d445b7e1136a82229d1, type: 3}

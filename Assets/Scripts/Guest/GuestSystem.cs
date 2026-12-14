@@ -77,13 +77,11 @@ public class GuestSystem : MonoBehaviour
                     guest.guestObject.transform.position = gridSystem.GridPosToWorldPos(nextCell.gridPosition, nextCell.gridHeight - 1);
 
                     guest.direction = direction;
-                    Debug.Log("New Forward Direction" + direction);
                     return;
                 }
             }
         }
     }
-
 
     //Fine for now
     public void SpawnGuest()

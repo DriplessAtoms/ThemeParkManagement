@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+#if UNITY_EDITOR
 using UnityEngine.UIElements;
 using UnityEditor;
 using UnityEditor.Search;
@@ -82,3 +83,4 @@ public class GridEditorWindow : EditorWindow
         gridSystem.PlaceCell(gridPos, cellType);
     }
 }
+#endif

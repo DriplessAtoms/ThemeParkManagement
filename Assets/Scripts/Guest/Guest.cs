@@ -15,8 +15,8 @@ public class Guest
     [SerializeField] public float guestSpeed = 1;
 
     //Where the guests wants to go
-    [SerializeField] public Vector2Int targetGridPos;
-    [SerializeField] public int targetGridHeight;
+    [SerializeField] public Vector2Int destinationGridPos;
+    [SerializeField] public int destinationGridHeight;
 
     
     //Guest State
